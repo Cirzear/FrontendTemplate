@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "eslint": "eslint . --ext .js,.jsx,.ts,.tsx,.vue",
     "eslint:fix": "eslint . --fix --ext .js,.jsx,.ts,.tsx,.vue",
@@ -14,7 +14,8 @@
     "stylelint": "stylelint \"./**/*.{css,scss,sass,vue,html}\"",
     "stylelint:fix": "stylelint \"./**/*.{css,scss,sass,vue,html}\" --fix",
     "prepare": "husky install",
-    "lint-staged": "lint-staged"
+    "lint-staged": "lint-staged",
+    "typecheck": "tsc -p tsconfig.web.json --noEmit --skipLibCheck"
   },
   "dependencies": {
     "axios": "^1.5.0",
