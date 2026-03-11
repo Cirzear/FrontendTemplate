@@ -10,7 +10,7 @@ export const useSystemStore = defineStore('system', {
 
   actions: {
     clearToken(): void {
-      this.token = null;
+      this.token = '';
     },
     setToken(token: string): void {
       this.token = token;

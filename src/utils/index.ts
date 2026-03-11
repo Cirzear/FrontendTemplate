@@ -26,8 +26,8 @@ export default {
           obj[i] instanceof Array
             ? []
             : typeof obj[i] === 'object'
-            ? this.clearValue(obj[i])
-            : null;
+              ? this.clearValue(obj[i])
+              : null;
       }
     } else {
       newObj = null;

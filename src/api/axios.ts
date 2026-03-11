@@ -1,17 +1,32 @@
 import axios from 'axios';
 import Qs from 'qs';
+import { ElMessage } from 'element-plus';
+
 import config from '@/config/index';
 import { useSystemStore } from '@/store/system';
 
-const store = useSystemStore();
+const STATUS_ERROR_MESSAGE: Record<number, string> = {
+  400: '请求无效。',
+  401: '未登录或登录失败，请重新登录。',
+  403: '拒绝访问。',
+  405: '未授权。',
+  408: '请求超时。',
+  500: '服务器内部错误。',
+  501: '服务未实现。',
+  502: '网关错误。',
+  503: '服务不可用。',
+  504: '网关超时。',
+  505: 'HTTP版本不受支持。'
+};
 
-import { message } from 'ant-design-vue';
+const getSystemStore = (): ReturnType<typeof useSystemStore> => useSystemStore();
+
 const showMessage = (msg: string): void => {
-  message.destroy();
-  message.open({
+  ElMessage.closeAll();
+  ElMessage({
     type: 'error',
-    content: msg || '操作失败。',
-    duration: 1
+    message: msg || '操作失败。',
+    duration: 1000
   });
 };
 
@@ -37,58 +52,27 @@ axios_.interceptors.response.use(
     return response;
   },
   (error) => {
-    const status = error.response ? error.response.status : 0;
-    let msg;
-    // 收集错误信息
-    switch (status) {
-      case 400:
-        msg = '请求无效。';
-        break;
-      case 401:
-        store.clearToken();
-        msg = '未登录或登录失败，请重新登录。';
-        if (window.location.pathname.endsWith('/login')) {
-          // 当前已在登录页
-          return Promise.reject(error);
-        }
-        break;
-      case 403:
-        msg = '拒绝访问。';
-        break;
-      case 404:
-        msg = `请求地址不存在，${error.config.url}。`;
-        break;
-      case 405:
-        msg = '未授权。';
-        break;
-      case 408:
-        msg = '请求超时。';
-        break;
-      case 500:
-        msg = '服务器内部错误。';
-        break;
-      case 501:
-        msg = '服务未实现。';
-        break;
-      case 502:
-        msg = '网关错误。';
-        break;
-      case 503:
-        msg = '服务不可用。';
-        break;
-      case 504:
-        msg = '网关超时。';
-        break;
-      case 505:
-        msg = 'HTTP版本不受支持。';
-        break;
-      default:
-        msg = '网络波动，请重试。';
-    }
     if (axios.isCancel(error)) {
       console.warn('request canceled', error);
       return Promise.reject(error);
     }
+
+    const status = error.response?.status ?? 0;
+    const requestUrl = error.config?.url;
+
+    if (status === 401) {
+      getSystemStore().clearToken();
+      if (window.location.pathname.endsWith('/login')) {
+        // 当前已在登录页
+        return Promise.reject(error);
+      }
+    }
+
+    const msg =
+      status === 404
+        ? `请求地址不存在，${requestUrl ?? ''}。`
+        : (STATUS_ERROR_MESSAGE[status] ?? '网络波动，请重试。');
+
     showMessage(msg);
     return Promise.reject(error);
   }
